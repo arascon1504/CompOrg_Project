@@ -126,14 +126,14 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\..\Downloads\CompOrg\Projcet\2026 08 - ProjectFiles4Students\CryptoMain_Student.cpp" />
-    <ClCompile Include="..\..\..\..\Downloads\CompOrg\Projcet\2026 08 - ProjectFiles4Students\DecryptData_Initial.cpp" />
-    <ClCompile Include="..\..\..\..\Downloads\CompOrg\Projcet\2026 08 - ProjectFiles4Students\EncryptData_Initial.cpp" />
-    <ClCompile Include="..\..\..\..\Downloads\CompOrg\Projcet\2026 08 - ProjectFiles4Students\SHA-256.cpp" />
+    <ClCompile Include="CryptoMain_Student.cpp" />
+    <ClCompile Include="DecryptData_Initial.cpp" />
+    <ClCompile Include="EncryptData_Initial.cpp" />
+    <ClCompile Include="SHA-256.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\..\..\Downloads\CompOrg\Projcet\2026 08 - ProjectFiles4Students\Main.h" />
-    <ClInclude Include="..\..\..\..\Downloads\CompOrg\Projcet\2026 08 - ProjectFiles4Students\SHA-256.h" />
+    <ClInclude Include="Main.h" />
+    <ClInclude Include="SHA-256.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

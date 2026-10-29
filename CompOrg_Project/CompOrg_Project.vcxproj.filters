@@ -15,24 +15,24 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\..\Downloads\CompOrg\Projcet\2026 08 - ProjectFiles4Students\CryptoMain_Student.cpp">
+    <ClCompile Include="CryptoMain_Student.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\Downloads\CompOrg\Projcet\2026 08 - ProjectFiles4Students\DecryptData_Initial.cpp">
+    <ClCompile Include="DecryptData_Initial.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\Downloads\CompOrg\Projcet\2026 08 - ProjectFiles4Students\EncryptData_Initial.cpp">
+    <ClCompile Include="EncryptData_Initial.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\Downloads\CompOrg\Projcet\2026 08 - ProjectFiles4Students\SHA-256.cpp">
+    <ClCompile Include="SHA-256.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\..\..\Downloads\CompOrg\Projcet\2026 08 - ProjectFiles4Students\Main.h">
+    <ClInclude Include="Main.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\..\Downloads\CompOrg\Projcet\2026 08 - ProjectFiles4Students\SHA-256.h">
+    <ClInclude Include="SHA-256.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

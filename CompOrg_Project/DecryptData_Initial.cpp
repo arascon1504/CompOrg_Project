@@ -11,7 +11,36 @@ void decryptData_01(char* data, int sized)
 	{
 		//nop		// REPLACE THIS WITH YOUR DECRYPT CODE FOR MILESTONE #1
 
+		xor eax, eax
+		mov ecx, dword ptr[gNumRounds]
+		shl ecx, 2 // round * 4
 
+		// set the Starting_index for the current round
+		mov ah, byte ptr[gPasswordHash + ecx]
+		mov al, byte ptr[gPasswordHash + ecx + 1]
+		//mov dword ptr[Starting_index + ecx], eax
+
+		//mov dword ptr[index], eax // set index = Starting_index for the current round
+
+		mov dl, byte ptr[gkey + eax]
+		mov esi, dword ptr[data]
+
+		xor ecx, ecx // set loop variable to 0
+
+		START_LOOP :
+
+		cmp ecx, dword ptr[sized]
+			jge DONE
+
+			mov al, byte ptr[esi + ecx]
+			xor al, dl	// xor the current data with the key at current index
+			mov byte ptr[esi + ecx], al
+
+			inc ecx	// increment to next 4 bytes
+
+			jmp START_LOOP
+
+			DONE :
 
 	}
 

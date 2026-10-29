@@ -68,8 +68,8 @@ FILE *gfptrKey = NULL;
 char gInFileName[256];
 char gOutFileName[256];
 char gKeyFileName[256];
-int gOp = 0;			// 1 = encrypt, 2 = decrypt
-int gNumRounds = 1;
+int gOp = 1;			// 1 = encrypt, 2 = decrypt
+int gNumRounds = 0;
 int gMilestone = 1;
 
 
@@ -523,7 +523,7 @@ void main(int argc, char *argv[])
 	fclose(gfptrKey);
 	gfptrKey = NULL;
 
-	if (gMilstone < 1 || gMilestone > 3)
+	if (gMilestone < 1 || gMilestone > 3)
 	{
 		printf("SET gMilestone at the top of this file to the correct value.\n\n");
 		system("pause");
