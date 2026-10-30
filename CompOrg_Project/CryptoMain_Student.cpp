@@ -68,7 +68,7 @@ FILE *gfptrKey = NULL;
 char gInFileName[256];
 char gOutFileName[256];
 char gKeyFileName[256];
-int gOp = 1;			// 1 = encrypt, 2 = decrypt
+int gOp = 0;			// 1 = encrypt, 2 = decrypt
 int gNumRounds = 0;
 int gMilestone = 1;
 
@@ -488,7 +488,7 @@ void checkCryptoOrder()
 	return;
 } // checkCryptoOrder
 
-void main(int argc, char *argv[])
+int main(int argc, char *argv[])
 {
 	int length, resulti;
 
@@ -543,5 +543,5 @@ void main(int argc, char *argv[])
 
 	fclose(gfptrIn);
 	fclose(gfptrOut);
-	return;
+	return 0;
 } // main

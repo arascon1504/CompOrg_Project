@@ -9,38 +9,40 @@ void decryptData_01(char* data, int sized)
 {
 	__asm
 	{
-		//nop		// REPLACE THIS WITH YOUR DECRYPT CODE FOR MILESTONE #1
 
 		xor eax, eax
-		mov ecx, dword ptr[gNumRounds]
-		shl ecx, 2 // round * 4
 
-		// set the Starting_index for the current round
+		// get the number of rounds and multiply by 4
+		mov ecx, dword ptr[gNumRounds]
+		shl ecx, 2
+
+		// set the starting index for the number of rounds
 		mov ah, byte ptr[gPasswordHash + ecx]
 		mov al, byte ptr[gPasswordHash + ecx + 1]
-		//mov dword ptr[Starting_index + ecx], eax
 
-		//mov dword ptr[index], eax // set index = Starting_index for the current round
-
+		// get the first values for the key and data
 		mov dl, byte ptr[gkey + eax]
 		mov esi, dword ptr[data]
 
-		xor ecx, ecx // set loop variable to 0
+		// set loop variable to 0
+		xor ecx, ecx
 
-		START_LOOP :
+	START_LOOP :
 
+		// exit loop if loop var is greater than sized
 		cmp ecx, dword ptr[sized]
-			jge DONE
+		jge DONE
 
-			mov al, byte ptr[esi + ecx]
-			xor al, dl	// xor the current data with the key at current index
-			mov byte ptr[esi + ecx], al
+		// exclusive-or the current data with current key value and update the data
+		mov al, byte ptr[esi + ecx]
+		xor al, dl
+		mov byte ptr[esi + ecx], al
 
-			inc ecx	// increment to next 4 bytes
+		inc ecx	// increment to next 4 bytes
 
-			jmp START_LOOP
+		jmp START_LOOP
 
-			DONE :
+	DONE :
 
 	}
 
