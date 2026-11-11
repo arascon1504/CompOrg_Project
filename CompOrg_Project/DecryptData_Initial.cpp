@@ -10,24 +10,28 @@ void decryptData_01(char* data, int sized)
 	__asm
 	{
 
+		push esi
+		push edi
 		xor eax, eax
 
 		// get the number of rounds and multiply by 4
 		mov ecx, dword ptr[gNumRounds]
 		shl ecx, 2
 
-		// set the starting index for the number of rounds
-		mov ah, byte ptr[gPasswordHash + ecx]
-		mov al, byte ptr[gPasswordHash + ecx + 1]
+		// set the index based on the number of rounds (0 for M1, M2)
+		mov esi, dword ptr[gptrPasswordHash]
+		mov ah, byte ptr[esi]
+		mov al, byte ptr[esi + 1]
 
 		// get the first values for the key and data
-		mov dl, byte ptr[gkey + eax]
+		mov edi, dword ptr[gptrKey]
+		mov dl, byte ptr[edi + eax]
 		mov esi, dword ptr[data]
 
 		// set loop variable to 0
 		xor ecx, ecx
 
-	START_LOOP :
+START_LOOP :
 
 		// exit loop if loop var is greater than sized
 		cmp ecx, dword ptr[sized]
@@ -38,11 +42,13 @@ void decryptData_01(char* data, int sized)
 		xor al, dl
 		mov byte ptr[esi + ecx], al
 
-		inc ecx	// increment to next 4 bytes
+		inc ecx	// increment the loop variable
 
 		jmp START_LOOP
 
-	DONE :
+DONE :
+		pop edi
+		pop esi
 
 	}
 

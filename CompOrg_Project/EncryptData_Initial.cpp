@@ -11,18 +11,22 @@ void encryptData_01(char* data, int datalength)
 	__asm
 	{
 
+		push esi
+		push edi
 		xor eax, eax
 
 		// get the number of rounds and multiply by 4
 		mov ecx, dword ptr[gNumRounds]
 		shl ecx, 2
 
-		// set the starting index for the number of rounds
-		mov ah, byte ptr[gPasswordHash + ecx]
-		mov al, byte ptr[gPasswordHash + ecx + 1]
+		// set the index based on the number of rounds (0 for M1, M2)
+		mov esi, dword ptr[gptrPasswordHash]
+		mov ah, byte ptr[esi]
+		mov al, byte ptr[esi + 1]
 
 		// get the first values for the key and data
-		mov dl, byte ptr [gkey + eax]
+		mov edi, dword ptr[gptrKey]
+		mov dl, byte ptr [edi + eax]
 		mov esi, dword ptr [data]
 
 		// set loop variable to 0
@@ -39,12 +43,13 @@ void encryptData_01(char* data, int datalength)
 		xor al, dl						
 		mov byte ptr [esi + ecx], al
 
-		inc ecx	// increment to next 4 bytes
+		inc ecx	// increment the loop variable
 
 		jmp START_LOOP
 
 DONE:
-
+		pop edi
+		pop esi
 	}
 
 	return;
@@ -56,7 +61,69 @@ void encryptData_02(char* data, int datalength)
 
 	__asm
 	{
-		nop		// REPLACE THIS WITH YOUR ENCRYPT CODE FOR MILESTONE #2
+
+		push esi
+		push edi
+		push ebx
+		xor eax, eax
+
+		// get the number of rounds and multiply by 4
+		mov ecx, dword ptr[gNumRounds]
+		shl ecx, 2
+
+		// set the index based on the number of rounds (0 for M1, M2)
+		mov esi, dword ptr[gptrPasswordHash]
+		mov ah, byte ptr[esi]
+		mov al, byte ptr[esi + 1]
+
+		// get the first values for the key and data
+		mov edi, dword ptr[gptrKey]
+		mov dl, byte ptr[edi + eax]
+		mov esi, dword ptr[data]
+
+		// set loop variable and temporary byte storage to 0
+		xor ecx, ecx
+		xor ebx, ebx
+
+START_LOOP :
+
+		// exit loop if loop var is greater than datalength
+		cmp ecx, dword ptr[datalength]
+		jge DONE
+
+		// exclusive-or the current data with current key value and update the data
+		mov al, byte ptr[esi + ecx]
+		xor al, dl
+
+		// (#E) rotate right by the last two bits from the previous encrypted byte of data
+
+		push ecx	// preserve the loop counter
+
+		// grab the last two bits from the previous encrypted byte of data and rotate the current byte
+		mov cl, al
+		and cl, 0x03
+		ror al, cl
+
+		pop ecx		// restore the loop counter
+
+		// (#C) invert btis 0, 1, 6, 7
+		xor al, 0xC3
+
+
+
+		// update the data and place the last byte of the data into a temporary storage variable
+		mov byte ptr[esi + ecx], al
+		mov bl, al
+
+		inc ecx	// increment the loop variable
+
+		jmp START_LOOP
+
+DONE :
+		pop ebx
+		pop edi
+		pop esi
+		
 	}
 
 	return;
