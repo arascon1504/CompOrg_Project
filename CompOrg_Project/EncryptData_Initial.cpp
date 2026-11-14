@@ -100,7 +100,7 @@ START_LOOP :
 		push ecx	// preserve the loop counter
 
 		// grab the last two bits from the previous encrypted byte of data and rotate the current byte
-		mov cl, al
+		mov cl, bl
 		and cl, 0x03
 		ror al, cl
 
@@ -108,6 +108,26 @@ START_LOOP :
 
 		// (#C) invert btis 0, 1, 6, 7
 		xor al, 0xC3
+
+		// (#B) code table swap
+		push ecx	// preserve the loop counter and xor key from milestone 1
+		push edx
+
+		// use current byte as an index in the encryption table
+		movzx ecx, al
+		lea edx, [gEncodeTable]
+
+		mov al, byte ptr[edx + ecx]	// update current data with new value from the encryption table
+
+		pop edx		// restore loop counter and xor key
+		pop ecx
+
+		// (#D) reverse bit order
+
+
+
+		// (#A) rotate nibbles left
+
 
 
 
