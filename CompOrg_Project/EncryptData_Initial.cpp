@@ -95,8 +95,8 @@ START_LOOP :
 		mov al, byte ptr[esi + ecx]
 		xor al, dl
 
-		// (#E) rotate right by the last two bits from the previous encrypted byte of data
 
+		// (#E) rotate right by the last two bits from the previous encrypted byte of data
 		push ecx	// preserve the loop counter
 
 		// grab the last two bits from the previous encrypted byte of data and rotate the current byte
@@ -106,11 +106,13 @@ START_LOOP :
 
 		pop ecx		// restore the loop counter
 
-		// (#C) invert btis 0, 1, 6, 7
+
+		// (#C) invert bits 0, 1, 6, 7
 		xor al, 0xC3
 
+
 		// (#B) code table swap
-		push ecx	// preserve the loop counter and xor key from milestone 1
+		push ecx	
 		push edx
 
 		// use current byte as an index in the encryption table
@@ -119,16 +121,43 @@ START_LOOP :
 
 		mov al, byte ptr[edx + ecx]	// update current data with new value from the encryption table
 
-		pop edx		// restore loop counter and xor key
+		pop edx		
 		pop ecx
 
-		// (#D) reverse bit order
 
+		// (#D) reverse bit order
+		push ecx	
+		push edx
+
+		mov ecx, 8	// set a temporary loop to reverse the bits order
+		
+		REVERSE_LOOP:
+
+			shr al, 1	// shift lsb into the carry flag
+			rcl dl, 1	// left rotate through the carry flag, bits will return in reverse order
+
+			loop REVERSE_LOOP	// decrement loop counter until it equals 0
+
+		mov al, dl	
+
+		pop edx
+		pop ecx		
 
 
 		// (#A) rotate nibbles left
+		push ecx	
 
+		mov cl, al
+		and cl, 0x77	// isolate the bottom 3 bits of each nibble and rotate
+		rol cl, 1
 
+		mov ch, al
+		and ch, 0x88	// isolate the top bit of each nibble and rotate
+		shr ch, 3
+
+		or cl, ch		// combine the two nibbles back together and update the current data
+		mov al, cl
+		pop ecx			
 
 
 		// update the data and place the last byte of the data into a temporary storage variable
