@@ -80,8 +80,9 @@ void decryptData_02(char* data, int sized)
 		mov dl, byte ptr[edi + eax]
 		mov esi, dword ptr[data]
 
-		// set loop variable to 0
+		// set loop variable and temporary byte storage to 0
 		xor ecx, ecx
+		xor ebx, ebx
 
 START_LOOP :	// reverse the order and direction of encryption steps
 
