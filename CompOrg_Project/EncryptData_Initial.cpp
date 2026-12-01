@@ -184,61 +184,154 @@ void encryptData_03(char* data, int datalength)
 
 	__asm
 	{
-		nop		// REPLACE THIS WITH YOUR ENCRYPT CODE FOR MILESTONE #3
+
+		push esi
+		push edi
+		push ebx
+
+		xor ebx, ebx	// ebx will serve as the round counter (outer loop variable)
+		
+OUTER_LOOP:
+
+		cmp ebx, dword ptr[gNumRounds]		// loop while round count is less than numRounds
+		jge ALL_DONE
+
+		// multiply the round number by 4 
+		mov ecx, ebx
+		shl ecx, 2
+
+		// set the index based on the number of rounds
+		mov esi, dword ptr[gptrPasswordHash]
+		xor eax, eax
+		mov ah, byte ptr[esi + ecx]
+		mov al, byte ptr[esi + ecx + 1]
+
+		// set the hop count based on the number of rounds
+		xor edx, edx
+		mov dh, byte ptr[esi + ecx + 2]
+		mov dl, byte ptr[esi + ecx + 3]
+
+		// if the hop count is 0, set it to 0xFFFF; otherwise, save the calculated value
+		cmp edx, 0
+		jne HOP_COUNT
+		mov edx, 0xFFFF
+
+	HOP_COUNT:		// save round and hop counts
+		push ebx
+		push edx
+
+
+		// get the first values for the key and data
+		mov edi, dword ptr[gptrKey]
+		mov edx, eax
+		mov esi, dword ptr[data]
+
+		// set inner loop variable and temporary byte storage to 0
+		xor ecx, ecx
+		xor ebx, ebx
+
+	INNER_LOOP :
+
+			// exit loop if loop var is greater than datalength
+			cmp ecx, dword ptr[datalength]
+			jge INNER_DONE
+
+			// exclusive-or the current data with current key value and update the data
+			mov al, byte ptr[esi + ecx]
+			xor al, byte ptr[edi + edx]
+
+			// update the index for the next iteration's XOR operation
+			add edx, dword ptr[esp]
+			cmp edx, 65537
+			jb HOP_SKIP
+			sub edx, 65537
+
+	HOP_SKIP:
+			// (#E) rotate right by the last two bits from the previous encrypted byte of data
+			push ecx	// preserve the loop counter
+
+			// grab the last two bits from the previous encrypted byte of data and rotate the current byte
+			mov cl, bl
+			and cl, 0x03
+			ror al, cl
+
+			pop ecx		// restore the loop counter
+
+
+			// (#C) invert bits 0, 1, 6, 7
+			xor al, 0xC3
+
+
+			// (#B) code table swap
+			push ecx
+			push edx
+
+			// use current byte as an index in the encryption table
+			movzx ecx, al
+			lea edx, [gEncodeTable]
+
+			mov al, byte ptr[edx + ecx]	// update current data with new value from the encryption table
+
+			pop edx
+			pop ecx
+
+
+			// (#D) reverse bit order
+			push ecx
+			push edx
+
+			mov ecx, 8	// set a temporary loop counter to reverse the bits order
+
+	REVERSE_LOOP:
+
+			shr al, 1	// shift lsb into the carry flag
+			rcl dl, 1	// left rotate through the carry flag, bits will return in reverse order
+
+			loop REVERSE_LOOP	// decrement loop counter until it equals 0
+
+			mov al, dl
+
+			pop edx
+			pop ecx
+
+
+			// (#A) rotate nibbles left
+			push ecx
+
+			mov cl, al
+			and cl, 0x77	// isolate the bottom 3 bits of each nibble and rotate
+			rol cl, 1
+
+			mov ch, al
+			and ch, 0x88	// isolate the top bit of each nibble and rotate
+			shr ch, 3
+
+			or cl, ch		// combine the two nibbles back together and update the current data
+			mov al, cl
+			pop ecx
+
+
+			// update the data and place the last byte of the data into a temporary storage variable
+			mov byte ptr[esi + ecx], al
+			mov bl, al
+
+			inc ecx	// increment the loop variable
+
+			jmp INNER_LOOP
+
+	INNER_DONE :
+
+				pop edx
+				pop ebx
+				inc ebx
+				jmp OUTER_LOOP
+
+	ALL_DONE :
+			pop ebx
+			pop edi
+			pop esi
+
 	}
 
 	return;
 } // encryptData_03
-
-
-// YOU WILL DELETE ALL THIS CODE BELOW WHEN YOU DO YOUR PROJECT - THIS IS GIVING YOU EXAMPLES OF HOW TO 
-// ACCESS gPasswordHash AND gKey
-
-//////////////////////////////////////////////////////////////////////////////////////////////////
-// EXAMPLE code to to show how to access global variables
-int encryptData(char *data, int dataLength)
-{
-	int resulti = 0;
-
-	gdebug1 = 0;				// a couple of global variables that could be used for debugging
-	gdebug2 = 0;				// also can have a breakpoint in C code
-
-	// You can not declare any local variables in C, but should use resulti to indicate any errors
-	// Set up the stack frame and assign variables in assembly if you need to do so
-	// access the parameters BEFORE setting up your own stack frame
-	// Also, you cannot use a lot of global variables - work with registers
-
-	__asm {
-		// you will need to reference some of these global variables
-		// (gptrPasswordHash or gPasswordHash), (gptrKey or gkey), gNumRounds
-
-		// simple example that xors 2nd byte of data with 14th byte in the key file
-		lea esi,gkey				// put the ADDRESS of gkey into esi
-		mov esi,gptrKey;			// put the ADDRESS of gkey into esi (since *gptrKey = gkey)
-
-		lea	esi,gPasswordHash		// put ADDRESS of gPasswordHash into esi
-		mov esi,gptrPasswordHash	// put ADDRESS of gPasswordHash into esi (since unsigned char *gptrPasswordHash = gPasswordHash)
-
-		mov al,byte ptr [esi]				// get first byte of password hash
-		mov al,byte ptr [esi+4]				// get 5th byte of password hash
-		mov ebx,2
-		mov al,byte ptr [esi+ebx]			// get 3rd byte of password hash
-		mov al,byte ptr [esi+ebx*2]			// get 5th byte of password hash
-
-		mov ax,word ptr [esi+ebx*2]			// gets 5th and 6th bytes of password hash ( gPasswordHash[4] and gPasswordHash[5] ) into ax
-		mov eax,dword ptr [esi+ebx*2]		// gets 4 bytes, as in:  unsigned int X = *( (unsigned int*) &gPasswordHash[4] );
-
-		mov al,byte ptr [gkey+ebx]			// get's 3rd byte of gkey[] data
-
-		mov al,byte ptr [gptrKey+ebx]		// THIS IS INCORRECT - will add the address of the gptrKey global variable (NOT the value that gptrKey holds)
-
-		mov al,byte ptr [esi+0xd];			// access 14th byte in gkey[]: 0, 1, 2 ... d is the 14th byte
-		mov edi,data				// Put ADDRESS of first data element into edi
-		xor byte ptr [edi+1],al		// Exclusive-or the 2nd byte of data with the 14th element of the keyfile
-									// NOTE: Keyfile[14] = 0x21, that value changes the case of a letter and flips the LSB
-									// Capital "B" = 0x42 becomes lowercase "c" since 0x42 xor 0x21 = 0x63
-	}
-
-	return resulti;
-} // encryptData
-

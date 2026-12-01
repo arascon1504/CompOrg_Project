@@ -70,7 +70,7 @@ char gOutFileName[256];
 char gKeyFileName[256];
 int gOp = 0;			// 1 = encrypt, 2 = decrypt
 int gNumRounds = 0;
-int gMilestone = 2;
+int gMilestone = 3;
 
 
 // code to read the file to encrypt
@@ -110,7 +110,7 @@ int encryptFile(FILE *fptrIn, FILE *fptrOut)
 		break;
 
 	case 3:
-		//encryptData_03(buffer, filesize);	// UNCOMMENT FOR MILESTONE #3
+		encryptData_03(buffer, filesize);	// UNCOMMENT FOR MILESTONE #3
 		break;
 
 	default:
@@ -163,7 +163,7 @@ int decryptFile(FILE *fptrIn, FILE *fptrOut)
 		break;
 
 	case 3:
-		//decryptData_03(buffer, filesize);	// UNCOMMENT FOR MILESTONE #3
+		decryptData_03(buffer, filesize);	// UNCOMMENT FOR MILESTONE #3
 		break;
 
 	default:
