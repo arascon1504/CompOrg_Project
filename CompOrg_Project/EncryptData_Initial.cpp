@@ -217,9 +217,9 @@ OUTER_LOOP:
 		mov edx, 0xFFFF
 
 	HOP_COUNT:		// save round and hop counts
+
 		push ebx
 		push edx
-
 
 		// get the first values for the key and data
 		mov edi, dword ptr[gptrKey]
@@ -243,10 +243,11 @@ OUTER_LOOP:
 			// update the index for the next iteration's XOR operation
 			add edx, dword ptr[esp]
 			cmp edx, 65537
-			jb HOP_SKIP
+			jb HOP_SKIP		// skip the wrap if less than 65537, immediately begin the coded encryption
 			sub edx, 65537
 
-	HOP_SKIP:
+		HOP_SKIP:
+
 			// (#E) rotate right by the last two bits from the previous encrypted byte of data
 			push ecx	// preserve the loop counter
 
